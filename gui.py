@@ -174,8 +174,10 @@ class LibraryApp(tk.Frame):
         buttons = ttk.Frame(self.book_tab)
         buttons.grid(row=1,column=0,sticky="w",pady="10")
 
-        ttk.Button(buttons, text="Add").grid(row=0,column=0, padx=5) 
-        ttk.Button(buttons, text="Remove").grid(row=0,column=1, padx=5) 
+        ttk.Button(buttons, text="Add", command= self.add_book_clicked).grid(row=0,column=0, padx=5)
+        ttk.Button(buttons, text="Remove", command=self.remove_book_clicked).grid(row=0,column=1, padx=5)
+
+        
         ttk.Button(buttons, text="Change quantity").grid(row=0,column=2, padx=5) 
         ttk.Button(buttons, text="Search").grid(row=0,column=3, padx=5) 
         ttk.Button(buttons, text="Show all",command = self.refresh_books).grid(row=0,column=4,padx=5)
@@ -224,12 +226,7 @@ class LibraryApp(tk.Frame):
         for book in sorted(books, key=lambda b: b.title.lower()):
             available = str(book.avaliable_copies) + " / " + str(book.total_copies)
 
-            self.books_table.insert("", "end", iid=book.ISBN,
-                                    
-                                    values=(book.ISBN, book.title, book.author,
-                                    book.genre, book.year, available)
-                                    )
-
+            self.books_table.insert("", "end", iid=book.ISBN,values=(book.ISBN, book.title, book.author,book.genre, book.year, available))
     def add_book_clicked(self):
         """gets the details from  form and adds the book
         chcks and adds book to librry if all else is good"""
@@ -246,10 +243,6 @@ class LibraryApp(tk.Frame):
         author = self.read_text(self.author_entry, "Author")
         if author is None:
             return
-        
-        # author = self.read_text(self.author_entry, "Author")
-        # if author is None:
-        #     return
 
         genre = self.read_text(self.genre_entry, "Genre")
         if genre is None:
@@ -283,8 +276,7 @@ class LibraryApp(tk.Frame):
             return
 
         confirm = messagebox.askyesno(
-            "Remove book", "Are you sure you want to remove this book?"
-        )
+            "Remove book", "Are you sure you want to remove this book?")
 
         if not confirm:
             return
