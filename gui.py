@@ -182,7 +182,7 @@ class LibraryApp(tk.Frame):
         
         ttk.Button(buttons, text="Change quantity",command = self.change_quantity_clicked).grid(row = 0,column = 2, padx = 5) 
         ttk.Button(buttons, text="Search",command = self.search_books_clicked).grid(row=0,column=3, padx=5) 
-        ttk.Button(buttons, text="Show all",command = self.refresh_members).grid(row=0,column=2, padx=5)
+        ttk.Button(buttons, text="Show all",command = self.refresh_books).grid(row=0,column=4, padx=5)
 
         table_frame = ttk.Frame(self.book_tab)
         table_frame.grid(row=2, column=0, sticky="nsew")
@@ -231,9 +231,10 @@ class LibraryApp(tk.Frame):
         buttons = ttk.Frame(self.members_tab)
         buttons.grid(row = 1,column=0,sticky="w",pady = "10")
 
-        ttk.Button(buttons, text="Create member").grid(row=0,column = 0, padx = 5)
+        ttk.Button(buttons, text="Create member", command =  self.create_member_clicked).grid(row=0,column = 0, padx = 5)
         ttk.Button(buttons, text="Find member").grid(row=0,column = 1,padx = 5)
-        ttk.Button(buttons, text="Show all").grid(row=0, column = 2, padx = 5)
+        ttk.Button(buttons, text="Show all", command = self.refresh_members).grid(row=0,column=2, padx=5)
+
 
 
         #Creates the member table
@@ -293,8 +294,29 @@ class LibraryApp(tk.Frame):
 
             self.members_table.insert("", "end", iid=user.member_id,
                 values=(user.member_id, user.name, user.email, loans))
-   
-   def add_book_clicked(self):
+    
+    def create_member_clicked(self):
+        """gets  name + email + creates a new member"""
+
+        name = self.read_text(self.name_entry, "Name")
+        if name is None:
+            return
+
+        email = self.read_text(self.email_entry, "Email")
+        if email is None:
+            return
+
+        success, message, user = self.lib.create_user(name,email)
+
+        if success:
+            message = message + f". Member ID: {user.member_id}"
+
+        if self.show_result("Create member", success, message):
+            if self.after_change():
+                self.name_entry.delete(0, tk.END)
+                self.email_entry.delete(0, tk.END)
+
+    def add_book_clicked(self):
         """gets the details from  form and adds the book
         chcks and adds book to librry if all else is good"""
 
