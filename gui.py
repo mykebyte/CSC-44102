@@ -232,7 +232,8 @@ class LibraryApp(tk.Frame):
         buttons.grid(row = 1,column=0,sticky="w",pady = "10")
 
         ttk.Button(buttons, text="Create member", command =  self.create_member_clicked).grid(row=0,column = 0, padx = 5)
-        ttk.Button(buttons, text="Find member").grid(row=0,column = 1,padx = 5)
+        ttk.Button(buttons, text="Find member", command = self.find_member_clicked).grid(row=0,column = 1,padx = 5)
+
         ttk.Button(buttons, text="Show all", command = self.refresh_members).grid(row=0,column=2, padx=5)
 
 
@@ -316,6 +317,22 @@ class LibraryApp(tk.Frame):
                 self.name_entry.delete(0, tk.END)
                 self.email_entry.delete(0, tk.END)
 
+    def find_member_clicked(self):
+        """finds a member using their ID"""
+
+        member_id = self.read_member_id(self.member_id_entry)
+        if member_id is None:
+            return
+
+        user = self.lib.search_user(member_id)
+
+        if user is None:
+            messagebox.showerror("Find member", "Member not found")
+            return
+
+        # shows the member found in the table
+        self.refresh_members([user])
+
     def add_book_clicked(self):
         """gets the details from  form and adds the book
         chcks and adds book to librry if all else is good"""
@@ -365,8 +382,7 @@ class LibraryApp(tk.Frame):
         if isbn is None:
             return
 
-        confirm = messagebox.askyesno(
-            "Remove book", "Are you sure you want to remove this book?")
+        confirm = messagebox.askyesno("Remove book", "Are you sure you want to remove this book?")
 
         if not confirm:
             return
