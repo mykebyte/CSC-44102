@@ -32,6 +32,8 @@ class LibraryApp(tk.Frame):
         self.create_widgets()
 
 
+
+
         #save data when window is closed
         master.protocol("WM_DELETE_WINDOW", self.close_app)
 
@@ -57,7 +59,7 @@ class LibraryApp(tk.Frame):
 
         self.create_books_tab()
         self.create_members_tab()
-        ttk.Label(self.loans_tab, text = "Not built yet").grid(row= 0, column= 0)
+        self.create_loans_tab()
 
     def load(self):
         """loads saved books, members and loans"""
@@ -139,7 +141,8 @@ class LibraryApp(tk.Frame):
 
         if self.save():
             self.refresh_books()
-            self.refresh_members()
+            self.refresh_members()#]
+            self.refresh_loans()
 
             return True
         
@@ -158,6 +161,58 @@ class LibraryApp(tk.Frame):
         entry.grid(row=row,column=column+1,padx=5,pady=3)
 
         return entry 
+
+    def create_loans_tab(self.loans, ):
+        """creates:  the loans tab with member id and ISBN entry boxes with buttons, and a table which displays teh loan detials"""
+
+        form= ttk.Frame(self.loans_tab)
+        form.grid(row = 0, column = 0, sticky = "w")
+
+        self.loan_member_entry = self.make_entry(form,  "Member ID", 0, 0)
+        self.loan_isbn_entry = self.make_entry(form, "ISBN", 0, 2, 15)
+
+        buttons =ttk.Frame(self.loans_tab)
+
+        buttons.grid(row= 1, column = 0, sticky = "w", pady =10)
+
+        ttk.Button(buttons, text = "Borrow").grid(row =0, column=0, padx= 5)
+        ttk.Button(buttons, text = "Return").grid(row =0, column=1, padx= 5)
+        ttk.Button(buttons, text = "Renew").grid(row =0, column=2, padx= 5)
+        ttk.Button(buttons, text = "Member's loans").grid(row =0, column=3, padx= 5)
+        ttk.Button(buttons, text = "Overdue").grid(row =0, column=4, padx= 5)
+        ttk.Button(buttons, text = "Show all", command = self.refresh_loans).grid(row =0, column=5, padx= 5)
+
+        table_frame = ttk.Frame(self.loans_tab)
+        table_frame.grid(row =2, column=0, sticky="nsew ")
+
+        columns = ("member_id", "name", "ISBN", "title", "loan_date", "due_date", "renewals", "status")
+
+        self.loans_table = ttk.Treeview(table_frame, columns=columns, show="headings", height=10)
+
+        headings = {
+            "member_id":        ("Member ID", 90),
+            "name":             ("Name", 120),
+            "ISBN":             ("ISBN", 90),
+            "title":            ("Title", 160),
+            "loan_date":         ("Loan date", 100),
+            "due_date":          ("Due date", 100),
+            "renewals":          ("Renewals", 80),
+            "status":           ("Status", 90)
+        }
+
+        for column in columns:
+            name, width =headings[column]
+            self.loans_table.heading(column, text = name)
+            self.loans_table.column(column, width = width)
+
+        scrollbar = ttk.Scrollbar(table_frame, orient = "vertical",command = self.loans_table.yview)
+
+        self.loans_table.configure(yscrollcommand=scrollbar.set)
+
+        self.loans_table.grid(row = 0, column = 0, sticky="nsew")
+        scrollbar.grid(row =0, column=1, sticky="ns")
+
+        self.refresh_loans()    
 
     def create_books_tab(self):
         """creates the book form buttons and table"""
@@ -293,9 +348,42 @@ class LibraryApp(tk.Frame):
         for user in sorted(members, key=lambda u: u.member_id):
             loans =user.active_loan_count()
 
-            self.members_table.insert("", "end", iid=user.member_id,
-                values=(user.member_id, user.name, user.email, loans))
+            self.members_table.insert("", "end", iid=user.member_id,values=(user.member_id, user.name, user.email, loans))
     
+    def refresh_loans(self, loans=None):
+        """updates the loans table with  current loans + shows  each member:
+        book,
+        loan dates,
+        renewals
+        current statu  
+        
+        Loans are sorted by due date ,with the earliest due first."""
+
+        if loans is None:
+            loans = self.lib.loans
+
+        self.loans_table.delete(*self.loans_table.get_children())
+
+        for loan in sorted(loans, key=lambda l: l.due_date):
+
+            if not loan.is_active:
+                status = "Returned"
+            elif loan.check_overdue():
+                status = "OVERDUE"
+            else:
+                status = "Active"
+
+            self.loans_table.insert("", "end", values=(
+                loan.user.member_id,
+                loan.user.name,
+                loan.book.ISBN,
+                loan.book.title,
+                loan.loan_date,
+                loan.due_date,
+                loan.renewals,
+                status
+            ))
+
     def create_member_clicked(self):
         """gets  name + email + creates a new member"""
 
