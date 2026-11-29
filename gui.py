@@ -162,7 +162,7 @@ class LibraryApp(tk.Frame):
 
         return entry 
 
-    def create_loans_tab(self.loans, ):
+    def create_loans_tab(self,):
         """creates:  the loans tab with member id and ISBN entry boxes with buttons, and a table which displays teh loan detials"""
 
         form= ttk.Frame(self.loans_tab)
@@ -176,8 +176,10 @@ class LibraryApp(tk.Frame):
         buttons.grid(row= 1, column = 0, sticky = "w", pady =10)
 
         ttk.Button(buttons, text = "Borrow").grid(row =0, column=0, padx= 5)
-        ttk.Button(buttons, text = "Return").grid(row =0, column=1, padx= 5)
-        ttk.Button(buttons, text = "Renew").grid(row =0, column=2, padx= 5)
+        ttk.Button(buttons, text = "Return", command=self.return_loan_clicked).grid(row =0, column=1, padx= 5)
+        ttk.Button(buttons, text = "Renew", command=self.renew_loan_clicked).grid(row =0, column=2, padx= 5)
+
+
         ttk.Button(buttons, text = "Member's loans").grid(row =0, column=3, padx= 5)
         ttk.Button(buttons, text = "Overdue").grid(row =0, column=4, padx= 5)
         ttk.Button(buttons, text = "Show all", command = self.refresh_loans).grid(row =0, column=5, padx= 5)
@@ -383,6 +385,51 @@ class LibraryApp(tk.Frame):
                 loan.renewals,
                 status
             ))
+
+    def return_loan_clicked(self):
+        """Returns an active loan using the member ID and ISBN."""
+
+        member_id = self.read_member_id(self.loan_member_entry)
+        if member_id is None:
+            return
+
+        isbn =self.read_text(self.loan_isbn_entry, "ISBN")
+        if isbn is None:
+            return
+
+        loan = self.lib.find_active_loan(member_id , isbn)
+
+        if loan is None:
+            messagebox.showerror("Return book", "No active loan found")
+            return
+
+        success, message = self.lib.return_book(loan)
+
+        if self.show_result("Return book", success, message):
+            self.after_change()
+
+    def renew_loan_clicked(self):
+        """Renews an active loan using the member ID and ISBN."""
+
+        member_id = self.read_member_id(self.loan_member_entry)
+        if member_id is None:
+            return
+
+        isbn =self.read_text(self.loan_isbn_entry, "ISBN")
+        if isbn is None:
+            return
+
+        loan = self.lib.find_active_loan(member_id , isbn)
+
+        if loan is None:
+            messagebox.showerror("Renew loan", "No active loan found")
+            return
+
+        success, message = self.lib.renew_loan(loan)
+
+        if self.show_result("Renew loan", success, message):
+            self.after_change()
+
 
     def create_member_clicked(self):
         """gets  name + email + creates a new member"""
