@@ -178,8 +178,8 @@ class LibraryApp(tk.Frame):
         ttk.Button(buttons, text="Remove", command=self.remove_book_clicked).grid(row=0,column=1, padx=5)
 
         
-        ttk.Button(buttons, text="Change quantity").grid(row=0,column=2, padx=5) 
-        ttk.Button(buttons, text="Search").grid(row=0,column=3, padx=5) 
+        ttk.Button(buttons, text="Change quantity",command = self.change_quantity_clicked).grid(row = 0,column = 2, padx = 5) 
+        ttk.Button(buttons, text="Search",command = self.search_books_clicked).grid(row=0,column=3, padx=5) 
         ttk.Button(buttons, text="Show all",command = self.refresh_books).grid(row=0,column=4,padx=5)
 
         table_frame = ttk.Frame(self.book_tab)
@@ -286,6 +286,45 @@ class LibraryApp(tk.Frame):
         if self.show_result("Remove book", success, message):
             if self.after_change():
                 self.isbn_entry.delete(0, tk.END)
+
+
+    def change_quantity_clicked(self):
+        """changes the number of copies of the selected book"""
+
+        isbn = self.read_text(self.isbn_entry , "ISBN")
+        if isbn is None:
+            return
+
+
+        amount = self.read_whole_no(self.amount_entry, "Amount")
+        if amount is None:
+            return
+        book = self.lib.find_book(isbn)
+        if book is None:
+            messagebox.showerror("Change quantity", "Book not found")
+            return
+
+        success, message= book.update_quantity(amount)
+
+        if self.show_result("Change quantity", success, message):
+            if self.after_change():
+                self.amount_entry.delete(0, tk.END)      
+
+
+    def search_books_clicked(self):
+        """searches for books using the title"""
+
+        text = self.read_text(self.title_entry, "Title")
+        if text == None:
+            return
+
+        results=self.lib.search_book(text)
+
+        if not results:
+            messagebox.showinfo("Search", "No books found")
+            return
+
+        self.refresh_books(results) 
 
     def clear_book_form(self):
         """clears all the book entry boxes"""
