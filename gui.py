@@ -458,6 +458,39 @@ class LibraryApp(tk.Frame):
         if self.show_result("Renew loan", success, message):
             self.after_change()
 
+    def member_loans_clicked(self):
+        """shows all loans belonging to a member using their ID."""
+
+        member_id = self.read_member_id(self.loan_member_entry)
+        if member_id is None:
+            return
+
+        user =self.lib.search_user(member_id)
+
+        if user is None:
+            messagebox.showerror("Member's loans" , "Member not found")
+            return
+
+        # find loans belonging to the member
+        member_loans = self.lib.get_user_loans(member_id)
+        
+        if not member_loans:
+            messagebox.showinfo("Member's loans", "This member has no loans")
+            return
+
+        self.refresh_loans(member_loans)
+
+    def overdue_loans_clicked(self):
+        """shows all loans that are currently overdue."""
+
+        # find loans  that are active + overdue 
+        overdue_loans =self.lib.get_overdue_loans()
+
+        if not overdue_loans:
+            messagebox.showinfo("Overdue loans", "There are no overdue loans")
+            return
+
+        self.refresh_loans(overdue_loans)
 
     def create_member_clicked(self):
         """gets  name + email + creates a new member"""
