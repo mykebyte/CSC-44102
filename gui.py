@@ -56,8 +56,8 @@ class LibraryApp(tk.Frame):
         # PLACEHOLDERS
 
         self.create_books_tab()
-        ttk.Label(self.members_tab, text="Not built yet").grid(row=0, column=0)
-        ttk.Label(self.loans_tab, text="Not built yet").grid(row=0, column=0)
+        self.create_members_tab()
+        ttk.Label(self.loans_tab, text = "Not built yet").grid(row= 0, column= 0)
 
     def load(self):
         """loads saved books, members and loans"""
@@ -187,7 +187,7 @@ class LibraryApp(tk.Frame):
 
         columns = ("isbn", "title", "author", "genre", "year", "available")
 
-        self.books_table = ttk.Treeview(table_frame, columns=columns, show="headings", height=10)
+        self.books_table = ttk.Treeview(table_frame, columns = columns, show = "headings", height=10)
 
         headings = {
                 "isbn":            ("ISBN", 90),
@@ -214,7 +214,55 @@ class LibraryApp(tk.Frame):
         scrollbar.grid(row=0, column=1, sticky="ns")
 
         self.refresh_books()
-        
+
+    def create_members_tab(self):
+        """creates the member form, buttons and table"""
+
+        form=ttk.Frame(self.members_tab)
+        form.grid(row=0,column=0, sticky="w")
+
+        self.name_entry = self.make_entry(form, "Name",0,0)
+        self.email_entry=self.make_entry(form, "Email",1,0)
+        self.member_id_entry = self.make_entry(form, "Member ID",0,2,15)
+
+        # Creates buttons for member actions
+        buttons = ttk.Frame(self.members_tab)
+        buttons.grid(row = 1,column=0,sticky="w",pady = "10")
+
+        ttk.Button(buttons, text="Create member").grid(row=0,column = 0, padx = 5)
+        ttk.Button(buttons, text="Find member").grid(row=0,column = 1,padx = 5)
+        ttk.Button(buttons, text="Show all").grid(row=0, column = 2, padx = 5)
+
+
+        #Creates the member table
+        table_frame=ttk.Frame(self.members_tab)
+        table_frame.grid(row=2, column=0,sticky = "nsew")
+
+        columns = ("member_id", "name", "email", "loans")
+
+        self.members_table=ttk.Treeview(table_frame, columns=columns,show="headings", height = 10)
+
+        headings = {
+            "member_id":    ("Member ID", 100),
+            "name":         ("Name", 180),
+            "email":         ("Email", 200),
+            "loans":         ("Active loans", 100)
+        }
+
+        for column in columns:
+            name, width = headings[column]
+            self.members_table.heading(column,text=name)
+            self.members_table.column(column, width = width)
+
+        scrollbar=ttk.Scrollbar(table_frame, orient="vertical", command = self.members_table.yview)
+
+        self.members_table.configure(yscrollcommand = scrollbar.set)
+
+        self.members_table.grid(row = 0,column = 0,sticky = "nsew")
+        scrollbar.grid(row = 0, column = 1,sticky = "ns")
+
+
+       
     def refresh_books(self, books=None):
         """Updates the table with the current books, sorted by title."""
 
@@ -257,6 +305,7 @@ class LibraryApp(tk.Frame):
             return
 
         try:
+            # creates book + catches invalid details
             book = Book(isbn, title, author, genre, year, copies)
         except ValueError as error:
             messagebox.showerror("Add book", str(error))
