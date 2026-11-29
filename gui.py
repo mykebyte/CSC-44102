@@ -175,13 +175,13 @@ class LibraryApp(tk.Frame):
 
         buttons.grid(row= 1, column = 0, sticky = "w", pady =10)
 
-        ttk.Button(buttons, text = "Borrow").grid(row =0, column=0, padx= 5)
+        ttk.Button(buttons, text=  "Borrow", command=self.borrow_loan_clicked).grid(row =0, column=0, padx= 5)
         ttk.Button(buttons, text = "Return", command=self.return_loan_clicked).grid(row =0, column=1, padx= 5)
         ttk.Button(buttons, text = "Renew", command=self.renew_loan_clicked).grid(row =0, column=2, padx= 5)
 
 
-        ttk.Button(buttons, text = "Member's loans").grid(row =0, column=3, padx= 5)
-        ttk.Button(buttons, text = "Overdue").grid(row =0, column=4, padx= 5)
+        ttk.Button(buttons, text = "Member's loans",command=self.member_loans_clicked).grid(row =0, column=3, padx= 5)
+        ttk.Button(buttons, text = "Overdue",command=self.overdue_loans_clicked).grid(row =0, column=4, padx= 5)
         ttk.Button(buttons, text = "Show all", command = self.refresh_loans).grid(row =0, column=5, padx= 5)
 
         table_frame = ttk.Frame(self.loans_tab)
@@ -385,6 +385,34 @@ class LibraryApp(tk.Frame):
                 loan.renewals,
                 status
             ))
+
+    def borrow_loan_clicked(self):
+        """Borrows a book for a member using their ID and the book's ISBN."""
+
+        member_id = self.read_member_id(self.loan_member_entry)
+        if member_id is None:
+            return
+
+        isbn = self.read_text(self.loan_isbn_entry, "ISBN")
+        if isbn is None:
+            return
+
+
+        #find actual member + book objects using their ID
+        user = self.lib.search_user(member_id)
+        if user is None:
+            messagebox.showerror("Borrow book", "Member not found")
+            return
+
+        book = self.lib.find_book(isbn)
+        if book is None:
+            messagebox.showerror("Borrow book", "Book not found")
+            return
+
+        success, message, loan = self.lib.borrow_book(user, book)
+
+        if self.show_result("Borrow book", success, message):
+            self.after_change()
 
     def return_loan_clicked(self):
         """Returns an active loan using the member ID and ISBN."""
