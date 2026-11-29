@@ -139,6 +139,8 @@ class LibraryApp(tk.Frame):
 
         if self.save():
             self.refresh_books()
+            self.refresh_members()
+
             return True
         
 
@@ -163,13 +165,13 @@ class LibraryApp(tk.Frame):
         form = ttk.Frame(self.book_tab)
         form.grid(row=0, column=0, sticky="w")
 
-        self.isbn_entry = self.make_entry(form, "ISBN",0,0)
-        self.title_entry = self.make_entry(form, "Title",1,0)
-        self.author_entry = self.make_entry(form, "Author",2,0)
-        self.genre_entry = self.make_entry(form, "Genre",0,2,15)
-        self.year_entry = self.make_entry(form, "Year",1,2,15)
-        self.copies_entry = self.make_entry(form, "Copies",2,2,15)
-        self.amount_entry = self.make_entry(form, "Amount",3,2,15)
+        self.isbn_entry = self.make_entry(form,     "ISBN",0,0)
+        self.title_entry = self.make_entry(form,    "Title",1,0)
+        self.author_entry = self.make_entry(form,   "Author",2,0)
+        self.genre_entry = self.make_entry(form,    "Genre",0,2,15)
+        self.year_entry = self.make_entry(form,     "Year",1,2,15)
+        self.copies_entry = self.make_entry(form,   "Copies",2,2,15)
+        self.amount_entry = self.make_entry(form,   "Amount",3,2,15)
 
         buttons = ttk.Frame(self.book_tab)
         buttons.grid(row=1,column=0,sticky="w",pady="10")
@@ -180,7 +182,7 @@ class LibraryApp(tk.Frame):
         
         ttk.Button(buttons, text="Change quantity",command = self.change_quantity_clicked).grid(row = 0,column = 2, padx = 5) 
         ttk.Button(buttons, text="Search",command = self.search_books_clicked).grid(row=0,column=3, padx=5) 
-        ttk.Button(buttons, text="Show all",command = self.refresh_books).grid(row=0,column=4,padx=5)
+        ttk.Button(buttons, text="Show all",command = self.refresh_members).grid(row=0,column=2, padx=5)
 
         table_frame = ttk.Frame(self.book_tab)
         table_frame.grid(row=2, column=0, sticky="nsew")
@@ -260,6 +262,7 @@ class LibraryApp(tk.Frame):
 
         self.members_table.grid(row = 0,column = 0,sticky = "nsew")
         scrollbar.grid(row = 0, column = 1,sticky = "ns")
+        self.refresh_members()
 
 
        
@@ -275,7 +278,23 @@ class LibraryApp(tk.Frame):
             available = str(book.avaliable_copies) + " / " + str(book.total_copies)
 
             self.books_table.insert("", "end", iid=book.ISBN,values=(book.ISBN, book.title, book.author,book.genre, book.year, available))
-    def add_book_clicked(self):
+   
+    def refresh_members(self, members=None):
+        """updates the members table"""
+
+        if members is None:
+            members = self.lib.users
+
+        self.members_table.delete(*self.members_table.get_children())
+
+        # sorts members by their ID
+        for user in sorted(members, key=lambda u: u.member_id):
+            loans =user.active_loan_count()
+
+            self.members_table.insert("", "end", iid=user.member_id,
+                values=(user.member_id, user.name, user.email, loans))
+   
+   def add_book_clicked(self):
         """gets the details from  form and adds the book
         chcks and adds book to librry if all else is good"""
 
