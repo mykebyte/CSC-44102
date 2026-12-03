@@ -11,7 +11,7 @@ def test_save_load_roundtrip(tmp_path):
 
     lib = LibraryManager()
     book1 = Book("111", "TinkyDinky", "JohnBon", "Fiction", 1943, 2)
-    book2 = Book("222", "DinkyTinky", "ofg dsfsd", "Fiction", 1932, 1)
+    book2 = Book("222", "DinkyTinky", "BonJon", "Fiction", 1932, 1)
 
     lib.add_book(book1)
     lib.add_book(book2)

@@ -14,7 +14,7 @@ MEMBERS = "members.txt"
 LOANS = "loans.txt"
 
 class LibraryApp(tk.Frame):
-    """Main winbdow for library system
+    """Main window for library system
     
     class structure from: https://docs.python.org/3/library/tkinter.html"""
 
@@ -54,8 +54,6 @@ class LibraryApp(tk.Frame):
         notebook.add(self.book_tab, text="Books")
         notebook.add(self.members_tab, text="Members")
         notebook.add(self.loans_tab, text="Loans")
-
-        # PLACEHOLDERS
 
         self.create_books_tab()
         self.create_members_tab()
@@ -101,6 +99,7 @@ class LibraryApp(tk.Frame):
 
     def read_text(self, entry, field):
         """read text from input, + check its not empty"""
+        #returns None instead of looping, like CLI does, - a loop waiting for input just blocks teh Tkinter event loop
         val = entry.get().strip()
 
         if not val:
@@ -109,7 +108,8 @@ class LibraryApp(tk.Frame):
         return val
 
     def read_whole_no(self, entry, field,minimum=None):
-        """read a whole no and check it meets the requirmenets"""
+        """Reads a whole number & checks it meets the minimum requirements"""
+        #returns None on bad input, so window doesnt freeze
         val = self.read_text(entry, field)
 
         if val is None:
@@ -137,11 +137,11 @@ class LibraryApp(tk.Frame):
         return member_id.upper()
     
     def after_change(self):
-        """save data + updates books table"""
+        """save the data and updates books table"""
 
         if self.save():
             self.refresh_books()
-            self.refresh_members()#]
+            self.refresh_members()
             self.refresh_loans()
 
             return True
@@ -162,8 +162,8 @@ class LibraryApp(tk.Frame):
 
         return entry 
 
-    def create_loans_tab(self,):
-        """creates:  the loans tab with member id and ISBN entry boxes with buttons, and a table which displays teh loan detials"""
+    def create_loans_tab(self):
+        """Creates the loans tab with member id and ISBN entry boxes with buttons, and a table which displays the loan detials"""
 
         form= ttk.Frame(self.loans_tab)
         form.grid(row = 0, column = 0, sticky = "w")
@@ -185,7 +185,7 @@ class LibraryApp(tk.Frame):
         ttk.Button(buttons, text = "Show all", command = self.refresh_loans).grid(row =0, column=5, padx= 5)
 
         table_frame = ttk.Frame(self.loans_tab)
-        table_frame.grid(row =2, column=0, sticky="nsew ")
+        table_frame.grid(row =2, column=0, sticky="nsew")
 
         columns = ("member_id", "name", "ISBN", "title", "loan_date", "due_date", "renewals", "status")
 
@@ -333,9 +333,10 @@ class LibraryApp(tk.Frame):
 
         self.books_table.delete(*self.books_table.get_children())
 
-        for book in sorted(books, key=lambda b: b.title.lower()):
+        for book in sorted(books, key=lambda book: book.title.lower()):
             available = str(book.avaliable_copies) + " / " + str(book.total_copies)
 
+            # Unique ISBN; can be used as teh rows id in table
             self.books_table.insert("", "end", iid=book.ISBN,values=(book.ISBN, book.title, book.author,book.genre, book.year, available))
    
     def refresh_members(self, members=None):
@@ -347,17 +348,17 @@ class LibraryApp(tk.Frame):
         self.members_table.delete(*self.members_table.get_children())
 
         # sorts members by their ID
-        for user in sorted(members, key=lambda u: u.member_id):
+        for user in sorted(members, key=lambda user: user.member_id):
             loans =user.active_loan_count()
 
             self.members_table.insert("", "end", iid=user.member_id,values=(user.member_id, user.name, user.email, loans))
     
     def refresh_loans(self, loans=None):
         """updates the loans table with  current loans + shows  each member:
-        book,
-        loan dates,
-        renewals
-        current statu  
+         - book,
+         - loan dates,
+         - renewals
+         - current status 
         
         Loans are sorted by due date ,with the earliest due first."""
 
@@ -368,6 +369,7 @@ class LibraryApp(tk.Frame):
 
         for loan in sorted(loans, key=lambda l: l.due_date):
 
+            # returned is checked first so a returned loan is never overdue, even past due date.
             if not loan.is_active:
                 status = "Returned"
             elif loan.check_overdue():
@@ -375,6 +377,7 @@ class LibraryApp(tk.Frame):
             else:
                 status = "Active"
 
+            # no lid: same book can be borrowed more than once
             self.loans_table.insert("", "end", values=(
                 loan.user.member_id,
                 loan.user.name,
@@ -473,7 +476,7 @@ class LibraryApp(tk.Frame):
 
         # find loans belonging to the member
         member_loans = self.lib.get_user_loans(member_id)
-        
+
         if not member_loans:
             messagebox.showinfo("Member's loans", "This member has no loans")
             return
@@ -530,8 +533,8 @@ class LibraryApp(tk.Frame):
         self.refresh_members([user])
 
     def add_book_clicked(self):
-        """gets the details from  form and adds the book
-        chcks and adds book to librry if all else is good"""
+        """gets the details from the form and adds the book if its acceptable
+        """
 
         isbn = self.read_text(self.isbn_entry, "ISBN")
 
@@ -578,6 +581,7 @@ class LibraryApp(tk.Frame):
         if isbn is None:
             return
 
+        # Ask is necessary since removinga  book cannot be undone
         confirm = messagebox.askyesno("Remove book", "Are you sure you want to remove this book?")
 
         if not confirm:
@@ -591,7 +595,7 @@ class LibraryApp(tk.Frame):
 
 
     def change_quantity_clicked(self):
-        """changes the number of copies of the selected book"""
+        """Changes the number of copies of the selected book via its ISBN"""
 
         isbn = self.read_text(self.isbn_entry , "ISBN")
         if isbn is None:
@@ -617,7 +621,7 @@ class LibraryApp(tk.Frame):
         """searches for books using the title"""
 
         text = self.read_text(self.title_entry, "Title")
-        if text == None:
+        if text is None:
             return
 
         results=self.lib.search_book(text)
@@ -641,6 +645,7 @@ class LibraryApp(tk.Frame):
 
 
 def main():
+    """Creates the window, and starts the GUI"""
     root = tk.Tk()
     root.title("Library")
 

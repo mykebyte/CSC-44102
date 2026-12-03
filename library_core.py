@@ -48,7 +48,7 @@ class Book:
             raise ValueError("Total copies must be a non-negative whole number!")
         
         if not isinstance(year, int) or isinstance(year, bool):
-            raise ValueError("Total copies must be a non-negative whole number!")
+            raise ValueError("Year must be a whole number!")
 
 
         self.ISBN = ISBN
@@ -442,7 +442,7 @@ class LibraryManager:
 
 
         except OSError as error:
-            return False, error
+            return False, f"Can't save data: {error}"
 
         return True, "Data saved successfully"
  
@@ -579,7 +579,7 @@ class LibraryManager:
                 
                 is_active = active == "True"
 
-                #checlk if enouygh copies for active loans
+                #checlk if enough copies for active loans
 
                 if is_active and self.count_active_loans(book) >= book.total_copies:
                     raise ValueError("More active loans than copies")
