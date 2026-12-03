@@ -379,6 +379,7 @@ def members_menu(lib):
 
 
 def main():
+    """Loads the saved data and runs the main menu loop"""
     lib = LibraryManager()
     success, message = lib.load_data(BOOKS, MEMBERS, LOANS)
     print(message)
@@ -390,7 +391,7 @@ def main():
         print("3. Loans")
         print("4. Save and exit")
 
-        choice = str(input("Enter a comand: ")).strip()
+        choice = str(input("Enter a command: ")).strip()
 
         if choice == "1":
             books_menu(lib)
