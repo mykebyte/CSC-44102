@@ -22,7 +22,10 @@ Thumbs.db
 .env
 .env.*
 
+# Library data files (created when the program runs)
 books.txt
 members.txt
 loans.txt
+
+# Local scratch files
 scratch_save.py
